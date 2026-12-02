@@ -585,6 +585,26 @@ html[data-tema="claro"] .duo-tag i{background:#034EA2;color:#fff}
   .duo-tag i{width:24px;height:24px;font-size:13px}
 }
 </style>
+<style>/* r10 (02/12): parcelas em destaque e entrada própria para sob medida */
+.price [data-price]{display:block;font-size:clamp(25px,2.2vw,30px);line-height:1.25;letter-spacing:-.04em;white-space:nowrap}
+.price small.card-terms{font-size:13px;font-weight:600;color:var(--ink);margin-top:3px}
+.price [data-sub]{margin-top:3px}
+.price small.pay{margin-top:12px;padding:10px 12px;border:1px solid rgba(200,169,81,.4);border-radius:12px;background:rgba(200,169,81,.1);font-size:14px;font-weight:700;line-height:1.5;color:var(--gold-2)}
+html[data-tema="claro"] .price small.pay{color:#034EA2;background:rgba(3,78,162,.06);border-color:rgba(3,78,162,.22)}
+.btn-sob{background:transparent;border:1.5px solid var(--gold);color:var(--gold);box-shadow:none}
+.btn-sob:hover{background:rgba(200,169,81,.1)}
+html[data-tema="claro"] .btn-sob{color:#034EA2;border-color:#034EA2}
+html[data-tema="claro"] .btn-sob:hover{background:rgba(3,78,162,.06)}
+.sob-faixa{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;margin-top:24px;padding:22px 24px;border:1px solid var(--line);border-radius:18px;background:var(--surface)}
+.sob-faixa p{flex:1 1 280px;color:var(--muted);font-size:16px;line-height:1.6}
+.sob-faixa strong{display:block;color:var(--ink)}
+@media(max-width:720px){
+  .hero .cta{gap:10px}
+  .hero .cta .btn{width:100%}
+  .sob-faixa{padding:20px;gap:16px}
+  .sob-faixa .btn{width:100%;padding-inline:16px}
+}
+</style>
 </head>
 <body>
 <div class="progress" id="progress"></div>
@@ -618,6 +638,7 @@ try{localStorage.setItem('ns-tema',t)}catch(e){}});})();</script>
         <p class="lead hero-in">Cofres e Portas Fortes da <strong>mesma fábrica que fornece para grandes bancos</strong>. Você paga preço de quem fabrica e o produto já está pronto: nada de esperar produção.</p>
         <div class="cta hero-in">
           <a class="btn btn-gold" href="#vitrine" data-magnetic=""><span class="mag-inner">Ver modelos e preços <span class="arrow">→</span></span></a>
+          <a class="btn btn-sob" href="#customForm" aria-haspopup="dialog" aria-controls="tq">Quero sob medida</a>
         </div>
         <ul class="hero-proof hero-in"><li>Sem intermediário</li><li>5% off no PIX ou 3x sem juros</li><li>Retire ou receba na região</li></ul>
       </div>
@@ -673,6 +694,7 @@ try{localStorage.setItem('ns-tema',t)}catch(e){}});})();</script>
         </div>
       </div>
       <div class="grid" id="grid" tabindex="0" role="region" aria-label="Modelos disponíveis"></div>
+      <div class="sob-faixa"><p><strong>Precisa de outro tamanho?</strong> A fábrica também faz cofres e portas sob medida.</p><a class="btn btn-sob" href="#customForm" aria-haspopup="dialog" aria-controls="tq">Ver opção sob medida →</a></div>
     </div>
   </section>
 
@@ -850,7 +872,8 @@ const PRODUCTS = [
 
 const fmt = v => 'R$ ' + new Intl.NumberFormat('pt-BR',{maximumFractionDigits:0}).format(v);
 const fmtc = v => 'R$ ' + new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Math.round(v*100)/100);
-const payTxt = v => fmtc(v*0.95) + ' no PIX (5% off) ou 3x de ' + fmtc(v/3) + ' sem juros';
+const installmentTxt = v => '3x de ' + fmtc(v/3);
+const payTxt = v => fmtc(v*0.95) + ' no PIX · 5% de desconto';
 const state = {}; PRODUCTS.forEach(p => state[p.id] = {v:0, i:0});
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -875,14 +898,14 @@ function cardHTML(p){
   const law = p.law ? '<div class="law">' + LAW + '</div>' : '';
   const opts = multi
     ? '<fieldset class="ver"><legend>' + (p.id==='porta' ? 'Largura' : 'Fechamento') + '</legend><div class="opts">' +
-      p.vars.map((o,j) => '<div class="opt"><input type="radio" name="v-' + p.id + '" id="v-' + p.id + '-' + j + '" value="' + j + '"' + (j===s.v?' checked':'') + '><label for="v-' + p.id + '-' + j + '"><span>' + esc(o.label) + '</span><strong>' + fmt(o.price) + '</strong></label></div>').join('') +
+      p.vars.map((o,j) => '<div class="opt"><input type="radio" name="v-' + p.id + '" id="v-' + p.id + '-' + j + '" value="' + j + '"' + (j===s.v?' checked':'') + '><label for="v-' + p.id + '-' + j + '"><span>' + esc(o.label) + '</span><strong>' + installmentTxt(o.price) + '</strong></label></div>').join('') +
       '</div></fieldset>' : '';
   const sub = multi ? esc(v.label) : (v.label==='Modelo único' ? 'Preço de fábrica' : esc(v.label));
   return '<article class="card glass" data-id="' + p.id + '" data-cat="' + p.cat + '">' +
     '<div class="gal">' + gal + '</div>' +
     '<div class="body"><div class="cat-row"><div class="cat">' + esc(p.label) + '</div><span class="pe">Pronta entrega</span></div><h3>' + esc(p.name) + '</h3><p class="desc">' + esc(p.desc) + '</p>' +
     specs + tags + law + opts +
-    '<div class="buy"><div class="price"><span data-price>' + fmt(v.price) + '</span><small data-sub>' + sub + '</small><small class="pay" data-pay>' + payTxt(v.price) + '</small></div>' +
+    '<div class="buy"><div class="price"><span data-price>' + installmentTxt(v.price) + '</span><small class="card-terms">sem juros no cartão</small><small data-sub>' + sub + '</small><small class="pay" data-pay>' + payTxt(v.price) + '</small></div>' +
     '<a class="btn btn-gold btn-block" data-act="buy" href="' + waLink(message(p)) + '" target="_blank" rel="noopener">Comprar no WhatsApp <span class="arrow">→</span></a></div></div></article>';
 }
 
@@ -897,22 +920,21 @@ function rerender(id){
   return nu;
 }
 
-// Troca de versão: só atualiza preço e link, com o número rolando até o valor novo
+// Troca de versão: atualiza parcelas, PIX e link com os valores da versão escolhida
 grid.addEventListener('change', e => {
   const card = e.target.closest('.card'); if(!card || e.target.type!=='radio') return;
   const id = card.dataset.id, p = PRODUCTS.find(x => x.id===id);
-  const from = p.vars[state[id].v].price;
   state[id].v = +e.target.value;
   const v = p.vars[state[id].v];
   const priceEl = card.querySelector('[data-price]');
   card.querySelector('[data-sub]').textContent = v.label;
   card.querySelector('[data-pay]').textContent = payTxt(v.price);
   card.querySelector('[data-act="buy"]').href = waLink(message(p));
+  priceEl.textContent = installmentTxt(v.price);
   if(window.gsap && !reduce){
-    const o = {n:from};
-    gsap.to(o,{n:v.price,duration:.7,ease:'power3.out',onUpdate:()=>priceEl.textContent = fmt(Math.round(o.n))});
+    gsap.killTweensOf(priceEl);
     gsap.fromTo(priceEl,{color:'#C8A951'},{color:getComputedStyle(priceEl.parentNode).color,duration:1.2,clearProps:'color'});
-  } else priceEl.textContent = fmt(v.price);
+  }
 });
 grid.addEventListener('click', e => {
   const t = e.target.closest('[data-act]'); if(!t) return;
@@ -1385,7 +1407,7 @@ function iniciar() {
     e.preventDefault(); e.stopPropagation();
     const id=a.closest('.card').dataset.id, p=PRODUCTS.find(x=>x.id===id), v=p.vars[state[id].v];
     const nome=p.id==='porta'?'Porta antivandalismo'+v.msg:p.name+v.msg;
-    open({modelo:id+'-'+v.k, rotulo:nome+' · '+fmt(v.price), nome, preco:v.price}); },true);
+    open({modelo:id+'-'+v.k, rotulo:nome+' · '+installmentTxt(v.price)+' sem juros', nome, preco:v.price}); },true);
   // Sob medida: todo botão ou link de sob medida abre o formulário na hora, sem rolar a página
   document.addEventListener('click',e=>{ if(!e.target.closest('#tqSob, a[href="#customForm"], a[href="#sob-medida"]')) return;
     e.preventDefault(); e.stopPropagation(); open({modelo:'sob-medida', rotulo:'Cofre ou porta sob medida', nome:'', preco:null}); },true);
